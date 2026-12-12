@@ -79,6 +79,7 @@ export default function BookingForm() {
     if (!form.flight_time) return setError(T.errTime)
     if (!form.first_name || !form.last_name) return setError(T.errName)
     if (!form.email) return setError(T.errEmail)
+    if (form.phone.replace(/[^0-9]/g, '').length < 7) return setError(T.errPhone)
 
     setLoading(true)
     try {
@@ -305,6 +306,7 @@ export default function BookingForm() {
                   <label className="block text-sm font-semibold text-slate-700 mb-2">{T.phone}</label>
                   <input
                     type="tel"
+                    required
                     value={form.phone}
                     onChange={e => set('phone', e.target.value)}
                     placeholder="+1 234 567 8900"
