@@ -1,6 +1,9 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
+
 export default function WhatsAppButton() {
+  const t = useTranslations('whatsapp')
   return (
     <a
       href="https://wa.me/905364616674?text=Hi!%20I%27d%20like%20to%20book%20a%20paragliding%20flight%20in%20%C3%96l%C3%BCdeniz."
@@ -11,7 +14,7 @@ export default function WhatsAppButton() {
     >
       {/* Label — visible on hover */}
       <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 ease-in-out whitespace-nowrap pl-0 group-hover:pl-4 text-sm font-semibold">
-        Book via WhatsApp
+        {t('book')}
       </span>
 
       {/* WhatsApp icon */}

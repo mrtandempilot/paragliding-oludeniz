@@ -29,7 +29,7 @@
     "trust1": "Tam Sertifikalı & Sigortalı",
     "trust2": "4.9 / 5 — 2.400'den Fazla Yorum",
     "trust3": "25+ Yıl Deneyim",
-  "heroAlt": "Ölüdeniz Mavi Lagün üzerinde yamaç paraşütü"
+    "heroAlt": "Ölüdeniz Mavi Lagün üzerinde yamaç paraşütü"
   },
   "whyOludeniz": {
     "badge": "Neden Ölüdeniz?",
@@ -358,5 +358,8 @@
     "subtitle": "Ölüdeniz üzerinden ipuçları, rehberler ve hikayeler.",
     "badge": "Blog",
     "related": "İlgili Yazılar"
+  },
+  "whatsapp": {
+    "book": "WhatsApp ile Rezervasyon"
   }
 }

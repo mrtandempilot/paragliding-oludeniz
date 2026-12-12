@@ -29,7 +29,7 @@
     "trust1": "Fully Certified & Insured",
     "trust2": "4.9 / 5 — 2,400+ Reviews",
     "trust3": "25+ Years of Experience",
-  "heroAlt": "Paragliding over Oludeniz Blue Lagoon, Turkey"
+    "heroAlt": "Paragliding over Oludeniz Blue Lagoon, Turkey"
   },
   "whyOludeniz": {
     "badge": "Why Ölüdeniz?",
@@ -358,5 +358,8 @@
     "subtitle": "Tips, guides and stories from above Ölüdeniz.",
     "badge": "Blog",
     "related": "Related Articles"
+  },
+  "whatsapp": {
+    "book": "Book via WhatsApp"
   }
 }
