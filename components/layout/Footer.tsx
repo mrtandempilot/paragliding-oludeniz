@@ -165,14 +165,14 @@ export default async function Footer() {
               href="https://www.tursab.org.tr/belgem/6819"
               target="_blank"
               rel="noopener noreferrer"
-              title="T\u00dcRSAB \u00dcye Belgesi No: 6819"
+              title="TÜRSAB Üye Belgesi No: 6819"
               className="flex-shrink-0 bg-white rounded px-2 py-1 opacity-90 hover:opacity-100 transition-opacity"
             >
               <div className="flex flex-col items-center gap-0.5">
                 <span className="text-[10px] text-slate-600 font-medium tracking-wide">Acrux Travel 6819</span>
                 <Image
                   src="/images/tursab-50.png"
-                  alt="T\u00dcRSAB 50. Y\u0131l \u00dcye Belgesi"
+                  alt="TÜRSAB 50. Yıl Üye Belgesi"
                   width={160}
                   height={55}
                   className="h-10 w-auto"
