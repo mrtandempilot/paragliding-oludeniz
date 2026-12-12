@@ -7,6 +7,7 @@ import nodemailer from 'nodemailer'
 import crypto from 'crypto'
 import { classifyChannel, saveBookingSource } from '@/lib/admin/booking-source'
 import { sendTicketWhatsApp, ticketEmailHtml, ticketRef, ticketUrl } from '@/lib/ticket'
+import { applyOutcome, logEvent, Outcome } from '@/lib/bookings/outcome'
 
 function getSupabase() {
     return createClient(
@@ -557,15 +558,31 @@ export async function PATCH(request: Request) {
     }
 
   const supabase = getSupabase()
-    // Admin: update booking status
+    // Admin: update booking status, or close it with an outcome
   const body = await request.json()
-    const { id, status, admin_notes } = body
+    const { id, status, admin_notes, outcome, new_date, note } = body
+
+  if (outcome) {
+        const r = await applyOutcome(supabase, id, outcome as Outcome, { newDate: new_date, note, actor: 'admin' })
+        if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 })
+        return NextResponse.json({ ok: true, status: r.status, flight_date: r.flight_date })
+  }
+
+  const { data: before } = await supabase.from('bookings').select('status,flight_date').eq('id', id).maybeSingle()
+  const patch: Record<string, unknown> = { status, admin_notes }
+  if (status === 'completed') { patch.outcome = 'flown'; patch.closed_at = new Date().toISOString() }
 
   const { error } = await supabase
       .from('bookings')
-      .update({ status, admin_notes })
+      .update(patch)
       .eq('id', id)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (before && before.status !== status) {
+        await logEvent(supabase, {
+              booking_id: id, actor: 'admin', from_status: before.status, to_status: status,
+              outcome: status === 'completed' ? 'flown' : null, old_date: before.flight_date,
+        })
+  }
     return NextResponse.json({ ok: true })
 }

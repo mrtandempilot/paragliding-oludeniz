@@ -458,6 +458,27 @@ export default function FlightDesk(p: Props) {
     }
     setBusy(null)
   }
+  async function closeWith(b: Booking, outcome: 'flown' | 'weather' | 'no_show' | 'customer_cancel') {
+    let new_date: string | null = null
+    if (outcome === 'weather') {
+      const d = window.prompt('Hava yüzünden uçmadı. Başka güne alındıysa yeni tarihi yaz (YYYY-AA-GG). Boş bırakırsan "uçmadı" diye kapanır.', '')
+      if (d === null) return
+      if (d.trim() && !/^\d{4}-\d{2}-\d{2}$/.test(d.trim())) { setErr('Tarih YYYY-AA-GG biçiminde olmalı'); return }
+      new_date = d.trim() || null
+    }
+    const next = outcome === 'flown' ? 'completed' : new_date ? 'confirmed' : 'cancelled'
+    setBusy(b.id); setErr(null); setConfirmCancel(null)
+    setStatusOverride(s => ({ ...s, [b.id]: next }))
+    try {
+      const r = await fetch('/api/bookings', { method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.id, outcome, new_date }) })
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `HTTP ${r.status}`)
+      router.refresh()
+    } catch (e: any) {
+      setStatusOverride(s => { const n = { ...s }; delete n[b.id]; return n })
+      setErr(`${fullName(b)} güncellenemedi: ${e?.message || 'hata'}`)
+    }
+    setBusy(null)
+  }
   async function saveOps(id: string, patch: Ops) {
     setOps(o => ({ ...o, [id]: { ...(o[id] || {}), ...patch } }))
     try {
@@ -511,7 +532,7 @@ export default function FlightDesk(p: Props) {
           <WaMenu b={b} ops={ops[b.id]} only={['confirm', 'weather']} />
           {b.phone && <a href={`tel:${b.phone.replace(/[^\d+]/g, '')}`} className={ghost} aria-label="Ara"><Phone className="h-3.5 w-3.5" /></a>}
           {confirmCancel === b.id
-            ? <button onClick={() => setStatus(b, 'cancelled')} className={`${btn} bg-[#F87171] text-[#0B1A2C]`}>İptal et?</button>
+            ? <button onClick={() => closeWith(b, 'customer_cancel')} className={`${btn} bg-[#F87171] text-[#0B1A2C]`}>İptal et?</button>
             : <button onClick={() => setConfirmCancel(b.id)} className={`${btn} border border-[#E2E8F0] text-[#475569] hover:border-[#F87171] hover:text-[#DC2626]`} aria-label="İptal"><X className="h-3.5 w-3.5" /></button>}
         </div>
       ),
@@ -534,15 +555,17 @@ export default function FlightDesk(p: Props) {
   if (unclosed.length) {
     const shown = showAllUnclosed ? unclosed : unclosed.slice(0, 3)
     items.push({
-      key: 'unclosed', tone: 'warn', title: `${unclosed.length} geçmiş uçuş kapatılmadı`, sub: 'Uçtu mu, iptal mi? İşaretlemezsen ciro yanlış görünür.',
+      key: 'unclosed', tone: 'warn', title: `${unclosed.length} geçmiş uçuş kapatılmadı`, sub: 'Uçtu mu, hava mı, gelmedi mi? İşaretlemezsen ciro ve raporlar yanlış görünür.',
       body: (
         <ul className="mt-2 space-y-1.5">
           {shown.map(b => (
             <li key={b.id} className="flex items-center justify-between gap-2 text-[13px]">
               <span className="min-w-0 truncate">{fullName(b)} <span className="text-[#64748B]">· {b.flight_date.slice(5)} · {cash(mineOf(b))}</span></span>
               <span className="flex shrink-0 gap-1">
-                <button disabled={busy === b.id} onClick={() => setStatus(b, 'completed')} className={`${btn} border border-[#7DD3FC]/40 text-[#0369A1] hover:bg-[#7DD3FC]/10`}>Uçtu</button>
-                <button disabled={busy === b.id} onClick={() => setStatus(b, 'cancelled')} className={`${btn} border border-[#E2E8F0] text-[#475569] hover:border-[#F87171] hover:text-[#DC2626]`}>İptal</button>
+                <button disabled={busy === b.id} onClick={() => closeWith(b, 'flown')} className={`${btn} border border-[#7DD3FC]/40 text-[#0369A1] hover:bg-[#7DD3FC]/10`}>Uçtu</button>
+                <button disabled={busy === b.id} onClick={() => closeWith(b, 'weather')} className={`${btn} border border-[#E2E8F0] text-[#475569] hover:border-[#FBBF24] hover:text-[#B45309]`}>Hava</button>
+                <button disabled={busy === b.id} onClick={() => closeWith(b, 'no_show')} className={`${btn} border border-[#E2E8F0] text-[#475569] hover:border-[#F87171] hover:text-[#DC2626]`}>Gelmedi</button>
+                <button disabled={busy === b.id} onClick={() => closeWith(b, 'customer_cancel')} className={`${btn} border border-[#E2E8F0] text-[#475569] hover:border-[#F87171] hover:text-[#DC2626]`}>İptal</button>
               </span>
             </li>
           ))}
@@ -806,7 +829,7 @@ export default function FlightDesk(p: Props) {
                           </div>
                           <div className="flex flex-wrap items-center gap-1.5">
                             {s === 'pending' && <button disabled={isBusy} onClick={() => setStatus(b, 'confirmed')} className={`${btn} bg-[#2DD4BF] text-[#0B1A2C] hover:bg-[#5EEAD4]`}>{isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}Onayla</button>}
-                            {s === 'confirmed' && day <= p.today && <button disabled={isBusy} onClick={() => setStatus(b, 'completed')} className={`${btn} border border-[#7DD3FC]/40 text-[#0369A1] hover:bg-[#7DD3FC]/10`}><CheckCircle2 className="h-3.5 w-3.5" />Uçtu</button>}
+                            {s === 'confirmed' && day <= p.today && <button disabled={isBusy} onClick={() => closeWith(b, 'flown')} className={`${btn} border border-[#7DD3FC]/40 text-[#0369A1] hover:bg-[#7DD3FC]/10`}><CheckCircle2 className="h-3.5 w-3.5" />Uçtu</button>}
                             <WaMenu b={b} ops={o} />
                             {b.phone && <a href={`tel:${b.phone.replace(/[^\d+]/g, '')}`} className={ghost} aria-label={`${fullName(b)} ara`}><Phone className="h-3.5 w-3.5" /></a>}
                             <button onClick={() => setTicketFor(b)} className={ghost} aria-label="Bilet"><Ticket className="h-3.5 w-3.5" /></button>
