@@ -464,6 +464,30 @@ export default function MobileApp({ data }: { data: AppData }) {
   const cash = (u: number) => data.usdTry ? tl(u * data.usdTry) : usd(u)
   const mineOf = (b: Booking) => guestsOf(b) * MY_CUT_PER_GUEST
 
+  async function closeWith(b: Booking, outcome: 'flown' | 'weather' | 'no_show' | 'customer_cancel') {
+    let new_date: string | null = null
+    if (outcome === 'weather') {
+      const d = window.prompt('Hava yüzünden uçmadı. Başka güne alındıysa yeni tarihi yaz (YYYY-AA-GG). Boş bırakırsan "uçmadı" diye kapanır.', '')
+      if (d === null) return
+      if (d.trim() && !/^\d{4}-\d{2}-\d{2}$/.test(d.trim())) { setToast({ text: 'Tarih YYYY-AA-GG biçiminde olmalı', bad: true }); return }
+      new_date = d.trim() || null
+    }
+    const next = outcome === 'flown' ? 'completed' : new_date ? 'confirmed' : 'cancelled'
+    setBusy(b.id); setConfirmCancel(null)
+    setStatusOverride(s => ({ ...s, [b.id]: next }))
+    try {
+      const r = await fetch('/api/bookings', { method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.id, outcome, new_date }) })
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `HTTP ${r.status}`)
+      const lbl = { flown: 'Uçtu', weather: new_date ? `Ertelendi → ${new_date}` : 'Hava — uçmadı', no_show: 'Gelmedi', customer_cancel: 'İptal' }[outcome]
+      setToast({ text: `${fullName(b)} → ${lbl}` })
+      router.refresh()
+    } catch (e: any) {
+      setStatusOverride(s => { const n = { ...s }; delete n[b.id]; return n })
+      setToast({ text: `Güncellenemedi: ${e?.message || 'hata'}`, bad: true })
+    }
+    setBusy(null)
+  }
+
   /* ───────── booking card ───────── */
   const renderBooking = (b: Booking, past = false) => {
     const s = st(b), o = data.ops[b.id] || {}, phone = digits(b.phone), src = data.sources[b.id]
@@ -498,11 +522,17 @@ export default function MobileApp({ data }: { data: AppData }) {
           {phone && <a href={`https://wa.me/${phone}`} target="_blank" rel="noreferrer" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: C.card2, border: `1px solid ${C.line}` }} aria-label="WhatsApp"><MessageCircle className="h-[18px] w-[18px]" style={{ color: '#25D366' }} /></a>}
           <div className="flex flex-1 justify-end gap-2">
             {s === 'pending' && <ActionBtn color="#16A34A" disabled={isBusy} onClick={() => setStatus(b, 'confirmed')} icon={Check}>Onayla</ActionBtn>}
-            {canComplete && <ActionBtn color="#0284C7" disabled={isBusy} onClick={() => setStatus(b, 'completed')} icon={CheckCheck}>Uçtu</ActionBtn>}
+            {canComplete && <ActionBtn color="#0284C7" disabled={isBusy} onClick={() => closeWith(b, 'flown')} icon={CheckCheck}>Uçtu</ActionBtn>}
             {s !== 'cancelled' && s !== 'completed' && (
               confirmCancel === b.id
-                ? <ActionBtn color="#DC2626" disabled={isBusy} onClick={() => setStatus(b, 'cancelled')} icon={X}>{past && b.flight_date < today ? 'Gelmedi' : 'İptal'}?</ActionBtn>
-                : <button type="button" onClick={() => setConfirmCancel(b.id)} className="flex h-10 items-center rounded-xl px-3 text-[12.5px] font-semibold" style={{ color: '#FDA4AF', border: `1px solid ${C.line}` }}>{past && b.flight_date < today ? 'Gelmedi' : 'İptal'}</button>
+                ? (b.flight_date <= today
+                    ? <>
+                        <button type="button" disabled={isBusy} onClick={() => closeWith(b, 'weather')} className="flex h-10 items-center rounded-xl px-2.5 text-[12px] font-semibold" style={{ color: '#FCD34D', border: `1px solid ${C.line}` }}>Hava</button>
+                        <button type="button" disabled={isBusy} onClick={() => closeWith(b, 'no_show')} className="flex h-10 items-center rounded-xl px-2.5 text-[12px] font-semibold" style={{ color: '#FDA4AF', border: `1px solid ${C.line}` }}>Gelmedi</button>
+                        <button type="button" disabled={isBusy} onClick={() => closeWith(b, 'customer_cancel')} className="flex h-10 items-center rounded-xl px-2.5 text-[12px] font-semibold" style={{ color: '#FDA4AF', border: `1px solid ${C.line}` }}>İptal</button>
+                      </>
+                    : <ActionBtn color="#DC2626" disabled={isBusy} onClick={() => closeWith(b, 'customer_cancel')} icon={X}>İptal?</ActionBtn>)
+                : <button type="button" onClick={() => setConfirmCancel(b.id)} className="flex h-10 items-center rounded-xl px-3 text-[12.5px] font-semibold" style={{ color: '#FDA4AF', border: `1px solid ${C.line}` }}>{b.flight_date <= today ? 'Uçmadı' : 'İptal'}</button>
             )}
           </div>
         </div>
