@@ -6,6 +6,7 @@ export const maxDuration = 300
 import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { runOrchestrator } from '@/agents/orchestrator'
+import { supabase } from '@/lib/supabase'
 
 export async function POST(request: Request) {
   try {
@@ -17,6 +18,23 @@ export async function POST(request: Request) {
       !cookie.includes(`admin_session=${process.env.ADMIN_PASSWORD}`)
     ) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    // Automated callers (Hermes on the VPS, other crons) authenticate with the
+    // cron secret. They must respect the Content Pilot on/off switch, just like
+    // /api/cron/orchestrator does. The admin "Run Now" button (admin cookie)
+    // still works when the pilot is off.
+    const isAdmin = cookie.includes(`admin_session=${process.env.ADMIN_PASSWORD}`)
+    if (!isAdmin) {
+      const { data } = await supabase
+        .from('settings')
+        .select('value')
+        .eq('key', 'pilot_enabled')
+        .maybeSingle()
+      if (data?.value !== 'true') {
+        console.log('[API/agents/orchestrator] ContentPilot disabled — skipping automated run')
+        return NextResponse.json({ ok: false, reason: 'disabled' })
+      }
     }
 
     const result = await runOrchestrator()

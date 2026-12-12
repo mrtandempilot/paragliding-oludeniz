@@ -51,6 +51,30 @@ function base64url(input: Buffer | string): string {
       .replace(/=+$/, '')
 }
 
+function normalizePrivateKey(raw: string): string {
+    let key = raw.trim()
+    // Whole service-account JSON pasted → take its private_key field.
+    if (key.startsWith('{')) {
+        try {
+            const parsed = JSON.parse(key)
+            if (typeof parsed.private_key === 'string') key = parsed.private_key.trim()
+        } catch {
+            /* not JSON — fall through */
+        }
+    }
+    // Wrapping quotes (", ') left over from copying out of a .env/JSON file.
+    key = key.replace(/^['"]+|['"]+$/g, '')
+    // Literal "\n" / "\r\n" escapes → real line breaks.
+    key = key.replace(/\\r\\n|\\n|\\r/g, '\n').replace(/\r\n/g, '\n')
+    // Rebuild the PEM: take the base64 body, strip every bit of whitespace,
+    // re-wrap at 64 chars between the proper header/footer.
+    const m = key.match(/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/)
+    const label = m ? m[1] : 'PRIVATE KEY'
+    const body = (m ? m[2] : key).replace(/[^A-Za-z0-9+/=]/g, '')
+    const lines = body.match(/.{1,64}/g) || []
+    return `-----BEGIN ${label}-----\n${lines.join('\n')}\n-----END ${label}-----\n`
+}
+
 async function getGoogleCalendarAccessToken(): Promise<string | null> {
     const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL
     const privateKeyRaw = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY
@@ -68,11 +92,12 @@ async function getGoogleCalendarAccessToken(): Promise<string | null> {
         })
       )}`
 
-  // Node's OpenSSL 3 binding (Vercel's runtime) can throw
-  // "DECODER routines::unsupported" when a PEM string is handed straight to
-  // Sign.sign() — parsing it into a KeyObject first via createPrivateKey()
-  // sidesteps that and also tolerates \n vs literal "\n" and stray whitespace.
-  const privateKeyObject = crypto.createPrivateKey(privateKeyRaw.replace(/\\n/g, '\n'))
+  // Node's OpenSSL 3 binding (Vercel's runtime) throws
+  // "DECODER routines::unsupported" when the PEM text is malformed (wrapping
+  // quotes, literal "\n", line breaks lost when pasted into Vercel, or the
+  // whole service-account JSON pasted instead of just the key).
+  // normalizePrivateKey() rebuilds a clean PEM from any of those forms.
+  const privateKeyObject = crypto.createPrivateKey(normalizePrivateKey(privateKeyRaw))
 
   const signer = crypto.createSign('RSA-SHA256')
     signer.update(unsigned)
