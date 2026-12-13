@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   try {
     if (agent === 'google-ads') return NextResponse.json({ ok: true, result: await runAdsAgent() })
     if (agent === 'rezervasyon') return NextResponse.json({ ok: true, result: await runReservationAgent() })
-    if (['orchestrator', 'seo', 'writer', 'image', 'social'].includes(agent)) return NextResponse.json({ ok: true, result: await runOrchestrator() })
+    if (['orchestrator', 'seo', 'writer', 'image', 'social'].includes(agent)) return NextResponse.json({ ok: true, result: await runOrchestrator({ manual: request.headers.get('x-manual-run') === '1' }) })
     return NextResponse.json({ error: 'Bu ajan elle çalıştırılamaz' }, { status: 400 })
   } catch (e: any) {
     return NextResponse.json({ ok: false, error: e.message }, { status: 500 })

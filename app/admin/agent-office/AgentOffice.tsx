@@ -212,7 +212,7 @@ export default function AgentOffice() {
   async function runNow(id: string) {
     setRunning(id); setRunMsg('')
     try {
-      const r = await fetch('/api/admin/agent-office', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agent: id }) })
+      const r = await fetch('/api/admin/agent-office', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-manual-run': '1' }, body: JSON.stringify({ agent: id }) })
       const j = await r.json()
       setRunMsg(r.ok && j.ok !== false ? 'Tamamlandı ✓' : 'Hata: ' + (j.error || r.status))
     } catch (e: any) { setRunMsg('Hata: ' + e.message) } finally { setRunning(null); load() }

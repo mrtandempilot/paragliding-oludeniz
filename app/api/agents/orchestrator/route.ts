@@ -37,7 +37,10 @@ export async function POST(request: Request) {
       }
     }
 
-    const result = await runOrchestrator()
+    // Manual = admin cookie AND the explicit header the Run Now button sends.
+    // An automated caller holding the admin cookie still can't bypass the switch.
+    const manual = isAdmin && request.headers.get('x-manual-run') === '1'
+    const result = await runOrchestrator({ manual })
 
     // Makale başarıyla yayınlandıysa blog cache'ini anında temizle
     if (result.success && result.article?.slug) {
