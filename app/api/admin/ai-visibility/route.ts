@@ -16,7 +16,7 @@ function authCheck() {
   return session === process.env.ADMIN_PASSWORD
 }
 
-const SITE_URL = (process.env.GSC_SITE_URL || 'https://www.paragliding-oludeniz.com/').trim()
+const SITE_URL = (process.env.GSC_SITE_URL || 'sc-domain:atmosparagliding.com').trim()
 
 // GSC'de bu sorgular icin gercek pozisyon/tiklama verisi varsa cek (ucretsiz, mevcut GSC baglantisini kullanir)
 // GSC sadece kullanicilarin GERCEKTEN Google'da yazdigi ve sitemizin en az 1 kez gosterildigi

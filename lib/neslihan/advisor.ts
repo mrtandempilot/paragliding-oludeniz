@@ -7,7 +7,7 @@ import type { ToolContext, ToolOutput } from './tools'
 
 const fmt = (n: number, d = 0) => (Number.isFinite(n) ? n.toLocaleString('tr-TR', { maximumFractionDigits: d, minimumFractionDigits: d }) : '—')
 const pct = (n: number) => `%${fmt(n * 100)}`
-const MY_DOMAINS = ['atmosparagliding.com', 'paragliding-oludeniz.com']
+const MY_DOMAINS = ['atmosparagliding.com']
 const isMine = (link: string) => MY_DOMAINS.some(d => (link || '').includes(d))
 
 async function adminApi(ctx: ToolContext, path: string) {
