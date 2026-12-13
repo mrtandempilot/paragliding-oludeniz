@@ -46,6 +46,10 @@
     {
       "path": "/api/cron/orchestrator?slot=06:00",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/google-data-sync",
+      "schedule": "30 3 * * *"
     }
   ]
 }
