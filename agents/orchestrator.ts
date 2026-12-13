@@ -23,9 +23,25 @@ export interface OrchestratorResult {
   total_cost_usd?: number
 }
 
-export async function runOrchestrator(): Promise<OrchestratorResult> {
+export async function runOrchestrator(opts: { manual?: boolean } = {}): Promise<OrchestratorResult> {
   const startTime = Date.now()
   const runId = crypto.randomUUID()
+
+  // Central on/off gate. Every caller (Vercel cron, Hermes, any script) goes
+  // through here, so a run can't sneak past the Content Pilot switch from a
+  // route that forgot to check it. Only an explicit manual click from the
+  // admin panel (opts.manual) may run while the pilot is off.
+  if (!opts.manual) {
+    const { data, error } = await supabase
+      .from('settings')
+      .select('value')
+      .eq('key', 'pilot_enabled')
+      .maybeSingle()
+    if (error || data?.value !== 'true') {
+      console.log('[Orchestrator] ContentPilot disabled — skipping automated run', error?.message || '')
+      return { success: false, run_id: runId, error: 'disabled', duration_ms: Date.now() - startTime }
+    }
+  }
 
   console.log(`[Orchestrator] Starting run ${runId}`)
   await logAgent('orchestrator', 'start', 'running', { run_id: runId })

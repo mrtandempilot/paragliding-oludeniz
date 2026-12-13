@@ -18,6 +18,7 @@ export default function RunPilotButton() {
       const res = await fetch('/api/agents/orchestrator', {
         method: 'POST',
         credentials: 'include',
+        headers: { 'x-manual-run': '1' },
       })
       const data = await res.json()
 
