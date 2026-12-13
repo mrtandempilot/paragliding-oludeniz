@@ -63,10 +63,10 @@ async function gfetch(token: string, url: string, body?: any) {
 async function gsc(token: string) {
   const sites = (await gfetch(token, 'https://searchconsole.googleapis.com/webmasters/v3/sites')).siteEntry || []
   const configured = (process.env.GSC_SITE_URL || '').trim()
-  // Snapshot every property that belongs to the current or old domain, plus the configured one.
+  // Snapshot every atmosparagliding.com property, plus the configured one.
   const wanted = sites
     .map((s: any) => s.siteUrl as string)
-    .filter((u: string) => u === configured || /atmosparagliding|paragliding-oludeniz/.test(u))
+    .filter((u: string) => u === configured || /atmosparagliding/.test(u))
 
   // GSC data lags ~2-3 days: current = last 28 days ending 3 days ago, previous = the 28 before that.
   const cur = { startDate: day(30), endDate: day(3) }

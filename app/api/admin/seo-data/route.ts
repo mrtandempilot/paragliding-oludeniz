@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createClient } from '@supabase/supabase-js'
 
-const SITE_URL = (process.env.GSC_SITE_URL || 'https://www.paragliding-oludeniz.com/').trim()
+const SITE_URL = (process.env.GSC_SITE_URL || 'sc-domain:atmosparagliding.com').trim()
 const SITE_ORIGIN = SITE_URL.replace(/\/$/, '')
 const GA4_PROPERTY_ID = process.env.GA4_PROPERTY_ID || ''
 

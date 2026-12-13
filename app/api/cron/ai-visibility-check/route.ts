@@ -7,7 +7,7 @@ const SITE_DOMAIN = 'atmosparagliding.com'
 const BRAND_NAME = 'atmos paragliding'
 const MAX_QUERIES_PER_RUN = 18
 const MAX_ACTIVE_QUERIES = 25
-const SITE_URL = (process.env.GSC_SITE_URL || 'https://www.paragliding-oludeniz.com/').trim()
+const SITE_URL = (process.env.GSC_SITE_URL || 'sc-domain:atmosparagliding.com').trim()
 
 function getSupabase() {
   return createClient(

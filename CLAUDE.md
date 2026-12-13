@@ -8,7 +8,7 @@
 - **Not:** Ceyhun geliştirici değil. Teknik açıklamaları sade tut, sonuca odaklan.
 
 ## Site
-- **Domain:** https://paragliding-oludeniz.com
+- **Domain:** https://www.atmosparagliding.com (eski paragliding-oludeniz.com ile artık hiçbir ilgimiz yok — kullanma)
 - **Amaç:** Ölüdeniz'de tandem paragliding rezervasyonu + Google'da #1 sıralama (SEO her şeyin önünde)
 - **Repo:** https://github.com/mrtandempilot/paragliding-oludeniz
 
@@ -43,7 +43,7 @@ Sonra doğrula: `python3 -c "d=open('f','rb').read(); print(d.count(b'\\x00'), '
 - Merge conflict varsa: `git stash → git pull → git stash pop → commit → push`
 
 ## Admin Dashboard (app/admin/)
-**URL:** https://paragliding-oludeniz.com/admin
+**URL:** https://www.atmosparagliding.com/admin
 **Auth:** Cookie'de `admin_session=${ADMIN_PASSWORD}` olmalı
 
 ### Mevcut Sayfalar:
@@ -97,7 +97,7 @@ Müşteriler işletme WhatsApp numarasına (+90 536 461 6674) yazdığında Clau
 - **Loglama:** her cevap `agent_logs` tablosuna `agent: 'whatsapp'` olarak yazılır.
 - **Aç/kapa:** `WHATSAPP_BOT_ENABLED=false` env değişkeni ile botu tamamen kapatabilirsin (varsayılan: açık).
 - **Gerekli env (Vercel):** `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_NOTIFY_PHONE` zaten mevcut (bildirim için kullanılıyordu). Yeni eklenmesi gereken: `WHATSAPP_VERIFY_TOKEN` (Meta App > WhatsApp > Configuration > Webhook'ta aynı değerle eşleşmeli).
-- **Meta App dashboard kurulumu (yapılması gereken, henüz yapılmadı):** Callback URL = `https://paragliding-oludeniz.com/api/webhooks/whatsapp`, Verify token = `WHATSAPP_VERIFY_TOKEN` ile aynı, "messages" field'ına subscribe et. App ID: 1543333883484600, Business ID: 728026526701126.
+- **Meta App dashboard kurulumu (yapılması gereken, henüz yapılmadı):** Callback URL = `https://www.atmosparagliding.com/api/webhooks/whatsapp`, Verify token = `WHATSAPP_VERIFY_TOKEN` ile aynı, "messages" field'ına subscribe et. App ID: 1543333883484600, Business ID: 728026526701126.
 - **Bilinen sınırlama:** KB tamamı her mesajda system prompt olarak gönderiliyor (~9K token) — basit ama maliyetli; ileride RAG'a geçilebilir.
 
 ## Voice Asistan — Neslihan Hanım (2026-10-11'den itibaren)
