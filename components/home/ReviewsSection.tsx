@@ -62,13 +62,6 @@ export default function ReviewsSection() {
           <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mt-2 mb-4">
             {t('title')}
           </h2>
-          <div className="flex items-center justify-center gap-2">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className="w-6 h-6 text-yellow-400 fill-yellow-400" />
-            ))}
-            <span className="text-slate-700 font-bold text-lg ml-1">4.9</span>
-            <span className="text-slate-500">/ 5</span>
-          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
