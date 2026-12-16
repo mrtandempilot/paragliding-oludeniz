@@ -114,6 +114,17 @@ const nextConfig = {
       },
     ]
   },
+  async rewrites() {
+    return [
+      // Pages still point og:image / twitter:image at /opengraph-image and
+      // /<section>/opengraph-image, but the dynamic image routes were removed
+      // in Oct 2026 to save Vercel CPU. Without a real file these URLs fell
+      // into the [locale] route and returned 500. Serve one static image
+      // instead (no function call, no CPU).
+      { source: '/opengraph-image', destination: '/images/og-default.jpg' },
+      { source: '/:path*/opengraph-image', destination: '/images/og-default.jpg' },
+    ]
+  },
   async headers() {
     return [
       {
