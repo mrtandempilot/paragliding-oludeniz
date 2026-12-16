@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, Award, Users, Clock, Globe, ShieldCheck, Star } from 'lucide-react'
+import { ArrowRight, Award, Users, Clock, Globe, ShieldCheck } from 'lucide-react'
 import PageHero from '@/components/shared/PageHero'
 import BreadcrumbNav from '@/components/shared/BreadcrumbNav'
 import BookingCTA from '@/components/shared/BookingCTA'
@@ -130,13 +130,6 @@ export default async function AboutUsPage({ params }: { params: Promise<{ locale
       <section className="py-8 bg-orange-50 border-y border-orange-100">
         <div className="container-default text-center">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-6 text-slate-700">
-            <div className="flex items-center gap-2">
-              {[1,2,3,4,5].map(i => <Star key={i} className="w-5 h-5 text-orange-500 fill-orange-500" />)}
-              <span className="font-bold ml-1">4.9 / 5</span>
-            </div>
-            <span className="hidden sm:block text-slate-300">|</span>
-            <span>2,400+ verified passenger reviews</span>
-            <span className="hidden sm:block text-slate-300">|</span>
             <span>Passengers from 60+ countries</span>
           </div>
         </div>

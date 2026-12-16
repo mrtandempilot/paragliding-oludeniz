@@ -86,7 +86,6 @@ const LOCAL_BUSINESS_SCHEMA = {
     addressCountry: 'TR',
   },
   geo: { '@type': 'GeoCoordinates', latitude: 36.5497, longitude: 29.1167 },
-  aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.9', reviewCount: '2400' },
   openingHoursSpecification: [
     {
       '@type': 'OpeningHoursSpecification',
