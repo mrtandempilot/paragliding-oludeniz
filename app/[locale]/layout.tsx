@@ -24,6 +24,11 @@ export default async function LocaleLayout({
   const { locale } = params
 
   if (!routing.locales.includes(locale as 'en' | 'tr' | 'de' | 'ru' | 'zh')) {
+    // Paths like /BingSiteAuth.xml land here as a fake "locale". Pin the
+    // default locale first so the root layout's getLocale() doesn't fall back
+    // to reading request headers, which crashed the static page with a 500
+    // instead of returning a clean 404.
+    setRequestLocale(routing.defaultLocale)
     notFound()
   }
 
